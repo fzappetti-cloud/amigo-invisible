@@ -15,6 +15,28 @@ function hash_(texto) {
   return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto));
 }
 
+// La elección se guarda cifrada: mirando la planilla no se sabe quién le regala a quién.
+function secreto_() {
+  var props = PropertiesService.getScriptProperties();
+  var s = props.getProperty('secreto');
+  if (!s) {
+    s = Utilities.getUuid();
+    props.setProperty('secreto', s);
+  }
+  return s;
+}
+
+function cifrar_(numero, elegido) {
+  return elegido ? hash_(secreto_() + ':' + numero + ':' + elegido) : '';
+}
+
+function descifrar_(numero, valor) {
+  for (var n = 1; valor && n <= TOTAL; n++) {
+    if (cifrar_(numero, n) === valor) return n;
+  }
+  return null;
+}
+
 function doPost(e) {
   var candado = LockService.getScriptLock();
   var respuesta;
@@ -31,14 +53,14 @@ function doPost(e) {
 
     var h = hoja_();
     var jugadores = h.getDataRange().getValues().slice(1).map(function (f) {
-      return { numero: Number(f[0]), nombre: f[1], apellido: f[2], pin: f[3], elegido: Number(f[4]) || null };
+      return { numero: Number(f[0]), nombre: f[1], apellido: f[2], pin: f[3], elegido: descifrar_(Number(f[0]), f[4]) };
     });
 
     respuesta = procesar(jugadores, pedido, hash_);
     if (conClave && respuesta.error === 'Número o clave incorrectos.') cache.put(llave, String(fallos + 1), 600);
 
     if (respuesta.ok && (pedido.accion === 'registrar' || pedido.accion === 'elegir')) {
-      var filas = jugadores.map(function (j) { return [j.numero, j.nombre, j.apellido, j.pin, j.elegido || '']; });
+      var filas = jugadores.map(function (j) { return [j.numero, j.nombre, j.apellido, j.pin, cifrar_(j.numero, j.elegido)]; });
       h.getRange(2, 1, filas.length, 5).setValues(filas);
     }
   } catch (err) {

@@ -1,7 +1,7 @@
 // Reglas del juego. La usan el navegador (modo prueba) y Google Apps Script (modo real).
 // Lista cerrada de participantes. La lista real se define solo en Apps Script (no en el repo público).
 if (typeof PARTICIPANTES === 'undefined') {
-  var PARTICIPANTES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return 'Jugador ' + n; });
+  var PARTICIPANTES = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'].map(function (n) { return 'Jugador ' + n; });
 }
 var TOTAL = PARTICIPANTES.length; // 3 a 9
 

@@ -39,4 +39,5 @@ Borrá la pestaña `Jugadores` de la planilla. En modo prueba, borrá los datos 
 - Cada dispositivo recuerda a su jugador: al volver a abrir el link se ve solo su pantalla.
 
 ## Límite conocido
-Quien administra la planilla puede ver quién le regala a quién.
+La elección se guarda cifrada en la planilla. Quien administra el script podría descifrarla
+modificando el código: no es un secreto absoluto frente al administrador.
