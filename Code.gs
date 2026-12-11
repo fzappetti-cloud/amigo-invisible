@@ -37,6 +37,14 @@ function descifrar_(numero, valor) {
   return null;
 }
 
+// Número al azar entre 0 y 1, generado en el servidor.
+function azar_() {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
+  var v = 0;
+  for (var i = 0; i < 4; i++) v = v * 256 + ((b[i] + 256) % 256);
+  return v / 4294967296;
+}
+
 function doPost(e) {
   var candado = LockService.getScriptLock();
   var respuesta;
@@ -46,7 +54,7 @@ function doPost(e) {
 
     // Freno a quien intente adivinar claves: 10 fallos bloquean ese número 10 minutos.
     var cache = CacheService.getScriptCache();
-    var llave = 'fallos_' + Number(pedido.numero);
+    var llave = 'fallos_' + (Number(pedido.numero) || reconocer(pedido.persona || ''));
     var fallos = Number(cache.get(llave) || 0);
     var conClave = pedido.accion === 'ingresar' || pedido.accion === 'elegir';
     if (conClave && fallos >= 10) return json_({ ok: false, error: 'Demasiados intentos. Esperá 10 minutos.' });
@@ -56,8 +64,8 @@ function doPost(e) {
       return { numero: Number(f[0]), nombre: f[1], apellido: f[2], pin: f[3], elegido: descifrar_(Number(f[0]), f[4]) };
     });
 
-    respuesta = procesar(jugadores, pedido, hash_);
-    if (conClave && respuesta.error === 'Número o clave incorrectos.') cache.put(llave, String(fallos + 1), 600);
+    respuesta = procesar(jugadores, pedido, hash_, azar_);
+    if (conClave && respuesta.error === 'Nombre o clave incorrectos.') cache.put(llave, String(fallos + 1), 600);
 
     if (respuesta.ok && (pedido.accion === 'registrar' || pedido.accion === 'elegir')) {
       var filas = jugadores.map(function (j) { return [j.numero, j.nombre, j.apellido, j.pin, cifrar_(j.numero, j.elegido)]; });

@@ -53,7 +53,9 @@ function reconocer(texto) {
   return puntos[0].p;
 }
 
-function procesar(jugadores, pedido, hash) {
+function procesar(jugadores, pedido, hash, azar) {
+  azar = azar || Math.random;
+  function sortear(lista) { return lista[Math.floor(azar() * lista.length)]; }
   function fallo(msg) { return { ok: false, error: msg }; }
   function buscar(n) { return jugadores.filter(function (j) { return j.numero === n; })[0]; }
 
@@ -94,36 +96,40 @@ function procesar(jugadores, pedido, hash) {
     return hallado ? { ok: true, persona: hallado } : fallo('No encontré ese nombre en la lista. Escribí nombre y apellido.');
   }
 
-  var numero = Number(pedido.numero);
   var pin = String(pedido.pin || '');
-  if (!(numero >= 1 && numero <= TOTAL && numero % 1 === 0)) return fallo('Elegí un número del 1 al ' + TOTAL + '.');
   if (!/^\d{4}$/.test(pin)) return fallo('La clave debe tener 4 dígitos.');
 
   if (pedido.accion === 'registrar') {
     var persona = reconocer(pedido.persona || '');
     if (!persona) return fallo('No encontré ese nombre en la lista. Escribí nombre y apellido.');
-    if (buscar(numero)) return fallo('El número ' + numero + ' ya está ocupado. Elegí otro libre.');
     if (jugadores.some(function (j) { return completo(j) === persona; })) {
       return fallo('Esa persona ya está registrada. Usá "Ya me registré".');
     }
+    var libres = [];
+    for (var k = 1; k <= TOTAL; k++) if (!buscar(k)) libres.push(k);
+    var numero = sortear(libres); // el número lo sortea el programa
     var corte = persona.indexOf(' ');
-    var nombre = persona.slice(0, corte), apellido = persona.slice(corte + 1);
-    var nuevo = { numero: numero, nombre: nombre, apellido: apellido, pin: hash(numero + ':' + pin), elegido: null };
+    var nuevo = { numero: numero, nombre: persona.slice(0, corte), apellido: persona.slice(corte + 1),
+                  pin: hash(numero + ':' + pin), elegido: null };
     jugadores.push(nuevo);
     return estado(nuevo);
   }
 
-  var yo = buscar(numero);
-  if (!yo || yo.pin !== hash(numero + ':' + pin)) return fallo('Número o clave incorrectos.');
+  // Se ingresa con el número (dispositivo recordado) o con el nombre.
+  var quien = pedido.persona ? reconocer(pedido.persona) : null;
+  var yo = pedido.numero ? buscar(Number(pedido.numero))
+    : jugadores.filter(function (j) { return completo(j) === quien; })[0];
+  if (!yo || yo.pin !== hash(yo.numero + ':' + pin)) return fallo('Nombre o clave incorrectos.');
 
   if (pedido.accion === 'ingresar') return estado(yo);
 
   if (pedido.accion === 'elegir') {
-    if (yo.elegido) return fallo('Ya elegiste. Solo se puede una vez.');
-    var n = Number(pedido.elegido);
+    if (yo.elegido) return fallo('Ya sorteaste. Solo se puede una vez.');
     var tomados = jugadores.map(function (j) { return j.elegido; }).filter(Boolean);
-    if (!(n >= 1 && n <= TOTAL && n % 1 === 0) || !valido(yo, n, tomados)) return fallo('Ese número no está disponible. Elegí otro.');
-    yo.elegido = n;
+    var posibles = [];
+    for (var n = 1; n <= TOTAL; n++) if (valido(yo, n, tomados)) posibles.push(n);
+    if (!posibles.length) return fallo('No quedan números disponibles.');
+    yo.elegido = sortear(posibles); // el amigo invisible lo sortea el programa
     return estado(yo);
   }
   return fallo('Acción desconocida.');

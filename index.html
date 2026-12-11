@@ -16,10 +16,11 @@
   [hidden] { display:none !important; }
   label { display:block; font-size:.9rem; font-weight:600; margin-top:12px; }
   input, select { width:100%; background:#fff; padding:11px; font-size:1rem; border:1px solid #cbbfae; border-radius:10px; margin-top:4px; }
-  .grilla { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
-  .grilla button { aspect-ratio:1; font-size:1.7rem; font-weight:700; border-radius:14px; border:2px solid var(--verde); background:#fff; color:var(--verde); cursor:pointer; }
-  .grilla button[aria-pressed="true"] { background:var(--verde); color:#fff; }
-  .grilla button:disabled { border-color:#d5ccc0; background:#ece6dc; color:#a99f92; cursor:not-allowed; }
+  .ruleta { position:relative; width:260px; max-width:100%; margin:6px auto; }
+  .ruleta svg { width:100%; display:block; transition:transform 4.5s cubic-bezier(.12,.7,.1,1); }
+  .flecha { position:absolute; top:-8px; left:50%; transform:translateX(-50%); font-size:1.7rem; color:var(--tinta); z-index:1; }
+  #salio { font-size:1.3rem; font-weight:800; color:var(--rojo); min-height:1.5em; }
+  .principal:disabled { opacity:.55; cursor:wait; }
   .principal { width:100%; margin-top:16px; padding:13px; font-size:1rem; font-weight:700; border:0; border-radius:10px; background:var(--rojo); color:#fff; cursor:pointer; }
   .enlace { display:block; margin:14px auto 0; background:none; border:0; color:var(--verde); text-decoration:underline; cursor:pointer; font-size:.95rem; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #e8a317; outline-offset:2px; }
@@ -39,18 +40,17 @@
     <div id="datos">
       <label>Nombre y apellido <input id="persona" autocomplete="name" maxlength="60"></label>
     </div>
-    <h2>Tu número</h2>
-    <div class="grilla" id="propios"></div>
     <label>Clave de 4 dígitos (anotala) <input id="pin" type="password" inputmode="numeric" maxlength="4"></label>
     <button class="principal" id="enviar">Participar</button>
     <button type="button" class="enlace" id="cambiar">Ya me registré</button>
   </form>
 
-  <section id="tablero" hidden>
+  <section id="sorteo" hidden>
     <p id="saludo"></p>
-    <h2>Tocá un número: es la persona a la que le vas a regalar</h2>
-    <p>Se elige una sola vez.</p>
-    <div class="grilla" id="destinos"></div>
+    <h2 id="tituloRuleta"></h2>
+    <div class="ruleta"><span class="flecha">▼</span><svg id="rueda" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+    <p id="salio" role="status"></p>
+    <button class="principal" id="girar">Girar la ruleta</button>
   </section>
 
   <section id="resultado" hidden>

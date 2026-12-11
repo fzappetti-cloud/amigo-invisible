@@ -32,11 +32,11 @@ editá la implementación con **Versión nueva**.
 Borrá la pestaña `Jugadores` de la planilla. En modo prueba, borrá los datos del sitio en el navegador.
 
 ## Reglas
-- Cada número tiene un solo dueño.
-- Nadie puede elegirse a sí mismo ni un número ya elegido.
-- El sistema bloquea la jugada que dejaría al último participante solo con su propio número.
-- La elección es definitiva.
-- Cada dispositivo recuerda a su jugador: al volver a abrir el link se ve solo su pantalla.
+- Dos sorteos con ruleta: primero el número propio, después el amigo invisible.
+- El resultado lo sortea el servidor; la ruleta solo lo muestra. Nadie elige.
+- No sale el número propio ni uno ya sorteado, ni la combinación que dejaría al último sin opción.
+- Cada sorteo se hace una sola vez.
+- Cada dispositivo recuerda a su jugador.
 
 ## Límite conocido
 La elección se guarda cifrada en la planilla. Quien administra el script podría descifrarla
