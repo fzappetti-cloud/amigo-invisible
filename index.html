@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Invisible</title>
+<style>
+  :root { --rojo:#c8102e; --verde:#146b3a; --crema:#fff8ee; --tinta:#25201c; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:var(--tinta);
+         background:linear-gradient(160deg,var(--verde),#0b3d22); display:flex; justify-content:center; align-items:flex-start; padding:20px 14px; }
+  main { width:100%; max-width:420px; background:var(--crema); border-radius:18px; padding:22px; box-shadow:0 12px 34px rgba(0,0,0,.3); }
+  h1 { margin:0 0 4px; text-align:center; color:var(--rojo); font-size:2rem; }
+  h2 { font-size:1.1rem; margin:18px 0 10px; text-align:center; }
+  p { text-align:center; margin:8px 0; line-height:1.45; }
+  [hidden] { display:none !important; }
+  label { display:block; font-size:.9rem; font-weight:600; margin-top:12px; }
+  input { width:100%; padding:11px; font-size:1rem; border:1px solid #cbbfae; border-radius:10px; margin-top:4px; }
+  .grilla { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
+  .grilla button { aspect-ratio:1; font-size:1.7rem; font-weight:700; border-radius:14px; border:2px solid var(--verde); background:#fff; color:var(--verde); cursor:pointer; }
+  .grilla button[aria-pressed="true"] { background:var(--verde); color:#fff; }
+  .grilla button:disabled { border-color:#d5ccc0; background:#ece6dc; color:#a99f92; cursor:not-allowed; }
+  .principal { width:100%; margin-top:16px; padding:13px; font-size:1rem; font-weight:700; border:0; border-radius:10px; background:var(--rojo); color:#fff; cursor:pointer; }
+  .enlace { display:block; margin:14px auto 0; background:none; border:0; color:var(--verde); text-decoration:underline; cursor:pointer; font-size:.95rem; }
+  button:focus-visible, input:focus-visible { outline:3px solid #e8a317; outline-offset:2px; }
+  .nombre { font-size:1.7rem; font-weight:800; color:var(--rojo); text-align:center; margin:12px 0; }
+  #aviso { color:var(--rojo); font-weight:600; min-height:1.4em; }
+  #prueba { background:#fdecc8; border-radius:8px; padding:8px; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎁 Amigo Invisible</h1>
+  <p id="prueba" hidden>Modo prueba: los datos quedan solo en este navegador.</p>
+  <p id="aviso" role="alert"></p>
+
+  <form id="acceso">
+    <h2 id="tituloAcceso">Registrate para participar</h2>
+    <div id="datos">
+      <label>Nombre <input id="nombre" autocomplete="given-name" maxlength="40"></label>
+      <label>Apellido <input id="apellido" autocomplete="family-name" maxlength="40"></label>
+    </div>
+    <h2>Tu número</h2>
+    <div class="grilla" id="propios"></div>
+    <label>Clave de 4 dígitos (anotala) <input id="pin" type="password" inputmode="numeric" maxlength="4"></label>
+    <button class="principal" id="enviar">Participar</button>
+    <button type="button" class="enlace" id="cambiar">Ya me registré</button>
+  </form>
+
+  <section id="tablero" hidden>
+    <p id="saludo"></p>
+    <h2>Tocá un número: es la persona a la que le vas a regalar</h2>
+    <p>Se elige una sola vez.</p>
+    <div class="grilla" id="destinos"></div>
+  </section>
+
+  <section id="resultado" hidden>
+    <p id="saludo2"></p>
+    <div id="revelado"></div>
+    <button class="principal" id="actualizar">Actualizar</button>
+  </section>
+
+  <button class="enlace" id="salir" hidden>Salir (para que juegue otra persona)</button>
+</main>
+<script src="config.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
