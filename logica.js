@@ -5,6 +5,54 @@ if (typeof PARTICIPANTES === 'undefined') {
 }
 var TOTAL = PARTICIPANTES.length; // 3 a 9
 
+// Reconocimiento de nombres escritos con errores.
+var MINIMO_PALABRA = 0.7; // parecido mínimo del nombre y del apellido por separado
+var MINIMO_TOTAL = 0.8;   // parecido promedio mínimo
+
+function limpiar(t) {
+  return String(t).normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, '').trim().replace(/\s+/g, ' ');
+}
+
+function parecido(a, b) {
+  var fila = [], i, j;
+  for (j = 0; j <= b.length; j++) fila[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    var diag = fila[0];
+    fila[0] = i;
+    for (j = 1; j <= b.length; j++) {
+      var arriba = fila[j];
+      fila[j] = Math.min(arriba + 1, fila[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = arriba;
+    }
+  }
+  return 1 - fila[b.length] / Math.max(a.length, b.length, 1);
+}
+
+// Devuelve el participante que coincide, o null si ninguno alcanza o hay dos casi iguales.
+function reconocer(texto) {
+  var escrito = limpiar(texto);
+  var puntos = PARTICIPANTES.map(function (p) {
+    var real = limpiar(p).split(' ');
+    var nombre = real[0], apellido = real.slice(1).join(' ');
+    var partes = escrito.split(' ');
+    var mejor = 0;
+    // Sin espacios ("francozappetti"): se exige un parecido mayor.
+    var junto = parecido(escrito.replace(/ /g, ''), (nombre + apellido).replace(/ /g, ''));
+    if (junto >= 0.9) mejor = junto;
+    for (var c = 1; c < partes.length; c++) {
+      var x = partes.slice(0, c).join(' '), y = partes.slice(c).join(' ');
+      [[x, y], [y, x]].forEach(function (o) { // admite "apellido nombre"
+        var n = parecido(o[0], nombre), a = parecido(o[1], apellido);
+        if (n >= MINIMO_PALABRA && a >= MINIMO_PALABRA && (n + a) / 2 >= MINIMO_TOTAL) mejor = Math.max(mejor, (n + a) / 2);
+      });
+    }
+    return { p: p, v: mejor };
+  }).sort(function (a, b) { return b.v - a.v; });
+  if (!puntos[0].v || (puntos[1] && puntos[0].v - puntos[1].v < 0.05)) return null;
+  return puntos[0].p;
+}
+
 function procesar(jugadores, pedido, hash) {
   function fallo(msg) { return { ok: false, error: msg }; }
   function buscar(n) { return jugadores.filter(function (j) { return j.numero === n; })[0]; }
@@ -13,8 +61,6 @@ function procesar(jugadores, pedido, hash) {
 
   function estado(yo) {
     var r = { ok: true, total: TOTAL, ocupados: jugadores.map(function (j) { return j.numero; }) };
-    var anotados = jugadores.map(completo);
-    r.disponibles = PARTICIPANTES.filter(function (p) { return anotados.indexOf(p) === -1; });
     if (!yo) return r;
     var elegidos = jugadores.map(function (j) { return j.elegido; }).filter(Boolean);
     r.yo = { nombre: yo.nombre, apellido: yo.apellido, numero: yo.numero, elegido: yo.elegido || null };
@@ -43,14 +89,19 @@ function procesar(jugadores, pedido, hash) {
 
   if (pedido.accion === 'estado') return estado(null);
 
+  if (pedido.accion === 'buscar') {
+    var hallado = reconocer(pedido.persona || '');
+    return hallado ? { ok: true, persona: hallado } : fallo('No encontré ese nombre en la lista. Escribí nombre y apellido.');
+  }
+
   var numero = Number(pedido.numero);
   var pin = String(pedido.pin || '');
   if (!(numero >= 1 && numero <= TOTAL && numero % 1 === 0)) return fallo('Elegí un número del 1 al ' + TOTAL + '.');
   if (!/^\d{4}$/.test(pin)) return fallo('La clave debe tener 4 dígitos.');
 
   if (pedido.accion === 'registrar') {
-    var persona = String(pedido.persona || '');
-    if (PARTICIPANTES.indexOf(persona) === -1) return fallo('Elegí tu nombre de la lista.');
+    var persona = reconocer(pedido.persona || '');
+    if (!persona) return fallo('No encontré ese nombre en la lista. Escribí nombre y apellido.');
     if (buscar(numero)) return fallo('El número ' + numero + ' ya está ocupado. Elegí otro libre.');
     if (jugadores.some(function (j) { return completo(j) === persona; })) {
       return fallo('Esa persona ya está registrada. Usá "Ya me registré".');
@@ -78,4 +129,4 @@ function procesar(jugadores, pedido, hash) {
   return fallo('Acción desconocida.');
 }
 
-if (typeof module !== 'undefined') module.exports = { procesar: procesar, setTotal: function (t) { TOTAL = t; } };
+if (typeof module !== 'undefined') module.exports = { procesar: procesar, reconocer: reconocer, setTotal: function (t) { TOTAL = t; } };
