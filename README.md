@@ -34,6 +34,7 @@ Borrá la pestaña `Jugadores` de la planilla. En modo prueba, borrá los datos 
 - Nadie puede elegirse a sí mismo ni un número ya elegido.
 - El sistema bloquea la jugada que dejaría al último participante solo con su propio número.
 - La elección es definitiva.
+- Cada dispositivo recuerda a su jugador: al volver a abrir el link se ve solo su pantalla.
 
 ## Límite conocido
 Quien administra la planilla puede ver quién le regala a quién.

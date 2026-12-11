@@ -3,6 +3,12 @@
   var CLAVE = 'amigo-invisible-prueba';
   var sesion = null, numero = null, registrando = true, ocupados = [], total = TOTAL, reloj = null, enCurso = false;
 
+  var RECORDADO = 'amigo-invisible-yo';
+  function recordar(v) {
+    try { v ? localStorage.setItem(RECORDADO, JSON.stringify(v)) : localStorage.removeItem(RECORDADO); } catch (e) {}
+  }
+  function recordado() { try { return JSON.parse(localStorage.getItem(RECORDADO)); } catch (e) { return null; } }
+
   function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { return []; } }
 
   function api(pedido) {
@@ -23,7 +29,11 @@
     $('aviso').textContent = '';
     document.body.style.cursor = 'wait';
     api(pedido).then(function (r) {
-      if (r.ok) alOk(r); else { $('aviso').textContent = r.error; if (pedido.accion !== 'estado') cargarOcupados(); }
+      if (r.ok) return alOk(r);
+      $('aviso').textContent = r.error;
+      // Si el juego se reinició, el dato guardado ya no sirve: volver al registro.
+      if (r.error === 'Número o clave incorrectos.' && recordado()) { recordar(null); sesion = null; $('acceso').hidden = false; $('reintentar').hidden = true; }
+      cargarOcupados();
     }).catch(function () {
       $('aviso').textContent = 'Sin conexión. Probá de nuevo.';
     }).then(function () { enCurso = false; document.body.style.cursor = ''; });
@@ -61,8 +71,9 @@
   function mostrar(r) {
     var yo = r.yo, saludo = 'Hola ' + yo.nombre + ', sos el número ' + yo.numero + '.';
     total = r.total;
+    $('reintentar').hidden = true;
     $('acceso').hidden = true;
-    $('salir').hidden = false;
+    recordar(sesion);
     $('tablero').hidden = !!yo.elegido;
     $('resultado').hidden = !yo.elegido;
     $('saludo').textContent = $('saludo2').textContent = saludo;
@@ -117,9 +128,17 @@
   };
 
   $('actualizar').onclick = refrescar;
-  $('salir').onclick = function () { location.reload(); };
+  $('reintentar').onclick = refrescar;
 
   $('prueba').hidden = !!API_URL;
   pintarPropios();
-  cargarOcupados();
+  sesion = recordado();
+  if (sesion) {
+    // Ya está registrado en este dispositivo: va directo a su pantalla, sin formulario.
+    $('acceso').hidden = true;
+    $('reintentar').hidden = false;
+    refrescar();
+  } else {
+    cargarOcupados();
+  }
 })();
