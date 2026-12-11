@@ -6,7 +6,9 @@ Página estática (GitHub Pages) + Google Apps Script como servidor, con una pla
 Abrí `index.html`. Con `API_URL` vacío funciona en modo prueba (datos solo en ese navegador).
 
 ## Antes de empezar un juego
-En `logica.js`, poné en `TOTAL` la cantidad exacta de jugadores (3 a 9).
+En Apps Script, agregá al principio del código la lista de jugadores (3 a 9), con nombre y apellido:
+`var PARTICIPANTES = ['Nombre Apellido', ...];`
+No la subas al repositorio.
 Si quedara un número sin dueño, a alguien no le aparecería nunca el nombre.
 
 ## Publicar
@@ -23,7 +25,7 @@ Si quedara un número sin dueño, a alguien no le aparecería nunca el nombre.
 2. Subí `index.html`, `app.js`, `logica.js` y `config.js` a un repositorio.
 3. **Settings > Pages > Deploy from a branch > main / (root)**.
 
-Si cambiás `logica.js` (por ejemplo `TOTAL`), actualizalo en los dos lados y en Apps Script
+Si cambiás `logica.js`, actualizalo en los dos lados y en Apps Script
 editá la implementación con **Versión nueva**.
 
 ## Reiniciar el juego

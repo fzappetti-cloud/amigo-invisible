@@ -15,14 +15,14 @@
   p { text-align:center; margin:8px 0; line-height:1.45; }
   [hidden] { display:none !important; }
   label { display:block; font-size:.9rem; font-weight:600; margin-top:12px; }
-  input { width:100%; padding:11px; font-size:1rem; border:1px solid #cbbfae; border-radius:10px; margin-top:4px; }
+  input, select { width:100%; background:#fff; padding:11px; font-size:1rem; border:1px solid #cbbfae; border-radius:10px; margin-top:4px; }
   .grilla { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
   .grilla button { aspect-ratio:1; font-size:1.7rem; font-weight:700; border-radius:14px; border:2px solid var(--verde); background:#fff; color:var(--verde); cursor:pointer; }
   .grilla button[aria-pressed="true"] { background:var(--verde); color:#fff; }
   .grilla button:disabled { border-color:#d5ccc0; background:#ece6dc; color:#a99f92; cursor:not-allowed; }
   .principal { width:100%; margin-top:16px; padding:13px; font-size:1rem; font-weight:700; border:0; border-radius:10px; background:var(--rojo); color:#fff; cursor:pointer; }
   .enlace { display:block; margin:14px auto 0; background:none; border:0; color:var(--verde); text-decoration:underline; cursor:pointer; font-size:.95rem; }
-  button:focus-visible, input:focus-visible { outline:3px solid #e8a317; outline-offset:2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #e8a317; outline-offset:2px; }
   .nombre { font-size:1.7rem; font-weight:800; color:var(--rojo); text-align:center; margin:12px 0; }
   #aviso { color:var(--rojo); font-weight:600; min-height:1.4em; }
   #prueba { background:#fdecc8; border-radius:8px; padding:8px; font-size:.85rem; }
@@ -37,8 +37,7 @@
   <form id="acceso">
     <h2 id="tituloAcceso">Registrate para participar</h2>
     <div id="datos">
-      <label>Nombre <input id="nombre" autocomplete="given-name" maxlength="40"></label>
-      <label>Apellido <input id="apellido" autocomplete="family-name" maxlength="40"></label>
+      <label>Tu nombre <select id="persona"></select></label>
     </div>
     <h2>Tu número</h2>
     <div class="grilla" id="propios"></div>

@@ -65,7 +65,20 @@
       ocupados = r.ocupados; total = r.total;
       if (registrando && ocupados.indexOf(numero) !== -1) numero = null;
       pintarPropios();
+      pintarNombres(r.disponibles || []);
     }).catch(function () { $('aviso').textContent = 'No se pudo conectar con el servidor.'; });
+  }
+
+  function pintarNombres(nombres) {
+    var lista = $('persona'), antes = lista.value;
+    lista.textContent = '';
+    [''].concat(nombres).forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      o.textContent = n || 'Elegí tu nombre';
+      lista.appendChild(o);
+    });
+    lista.value = nombres.indexOf(antes) !== -1 ? antes : '';
   }
 
   function mostrar(r) {
@@ -111,9 +124,10 @@
 
   $('acceso').onsubmit = function (e) {
     e.preventDefault();
+    if (registrando && !$('persona').value) { $('aviso').textContent = 'Elegí tu nombre.'; return; }
     if (!numero) { $('aviso').textContent = 'Elegí tu número.'; return; }
     var pin = $('pin').value;
-    enviar({ accion: registrando ? 'registrar' : 'ingresar', numero: numero, pin: pin, nombre: $('nombre').value, apellido: $('apellido').value },
+    enviar({ accion: registrando ? 'registrar' : 'ingresar', numero: numero, pin: pin, persona: $('persona').value },
       function (r) { sesion = { numero: numero, pin: pin }; mostrar(r); });
   };
 

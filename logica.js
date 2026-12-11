@@ -1,12 +1,20 @@
 // Reglas del juego. La usan el navegador (modo prueba) y Google Apps Script (modo real).
-var TOTAL = 9; // Cantidad EXACTA de jugadores (3 a 9). Cambiar acá antes de empezar.
+// Lista cerrada de participantes. La lista real se define solo en Apps Script (no en el repo público).
+if (typeof PARTICIPANTES === 'undefined') {
+  var PARTICIPANTES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return 'Jugador ' + n; });
+}
+var TOTAL = PARTICIPANTES.length; // 3 a 9
 
 function procesar(jugadores, pedido, hash) {
   function fallo(msg) { return { ok: false, error: msg }; }
   function buscar(n) { return jugadores.filter(function (j) { return j.numero === n; })[0]; }
 
+  function completo(j) { return j.nombre + ' ' + j.apellido; }
+
   function estado(yo) {
     var r = { ok: true, total: TOTAL, ocupados: jugadores.map(function (j) { return j.numero; }) };
+    var anotados = jugadores.map(completo);
+    r.disponibles = PARTICIPANTES.filter(function (p) { return anotados.indexOf(p) === -1; });
     if (!yo) return r;
     var elegidos = jugadores.map(function (j) { return j.elegido; }).filter(Boolean);
     r.yo = { nombre: yo.nombre, apellido: yo.apellido, numero: yo.numero, elegido: yo.elegido || null };
@@ -41,15 +49,14 @@ function procesar(jugadores, pedido, hash) {
   if (!/^\d{4}$/.test(pin)) return fallo('La clave debe tener 4 dígitos.');
 
   if (pedido.accion === 'registrar') {
-    var nombre = String(pedido.nombre || '').trim();
-    var apellido = String(pedido.apellido || '').trim();
-    var letras = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' .-]{1,39}$/;
-    if (!letras.test(nombre) || !letras.test(apellido)) return fallo('Escribí nombre y apellido (solo letras).');
+    var persona = String(pedido.persona || '');
+    if (PARTICIPANTES.indexOf(persona) === -1) return fallo('Elegí tu nombre de la lista.');
     if (buscar(numero)) return fallo('El número ' + numero + ' ya está ocupado. Elegí otro libre.');
-    var repetido = jugadores.some(function (j) {
-      return (j.nombre + ' ' + j.apellido).toLowerCase() === (nombre + ' ' + apellido).toLowerCase();
-    });
-    if (repetido) return fallo('Esa persona ya está registrada. Usá "Ya me registré".');
+    if (jugadores.some(function (j) { return completo(j) === persona; })) {
+      return fallo('Esa persona ya está registrada. Usá "Ya me registré".');
+    }
+    var corte = persona.indexOf(' ');
+    var nombre = persona.slice(0, corte), apellido = persona.slice(corte + 1);
     var nuevo = { numero: numero, nombre: nombre, apellido: apellido, pin: hash(numero + ':' + pin), elegido: null };
     jugadores.push(nuevo);
     return estado(nuevo);
